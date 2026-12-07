@@ -1,8 +1,8 @@
 {
     "id": "FEE35C64",
-    "path": null,
-    "project_path": null,
-    "type": "r_source",
+    "path": "~/Econometrics/422/ec422_ps5_Goldberg/ec422_ps5_Goldberg.Rproj",
+    "project_path": "ec422_ps5_Goldberg.Rproj",
+    "type": "text",
     "hash": "0",
     "contents": "",
     "dirty": true,
@@ -17,11 +17,11 @@
         "scrollLine": "121"
     },
     "folds": "",
-    "lastKnownWriteTime": 2917416809048,
-    "encoding": "",
+    "lastKnownWriteTime": 1796618542,
+    "encoding": "UTF-8",
     "collab_server": "",
     "source_window": "",
-    "last_content_update": 1796618422034,
+    "last_content_update": 1796618555727,
     "read_only": false,
     "read_only_alternatives": []
 }
