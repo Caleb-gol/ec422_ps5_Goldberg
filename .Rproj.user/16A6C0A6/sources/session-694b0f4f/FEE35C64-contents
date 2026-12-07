@@ -66,3 +66,37 @@ kept <- tibble(series = rownames(b), beta = b[, 1]) |>
 kept
 nrow(kept)
 ## Commit
+
+origins <- which(fm_u$date >= as.Date("1989-12-01"))
+own <- X[, "UNRATE"]           # this month's change in unemployment, for the AR(1)
+
+e_ar <- e_ridge <- e_lasso <- n_kept <- numeric(length(origins))
+for (j in seq_along(origins)) {
+  T <- origins[j]
+  tr <- 1:(T - 1)               # rows in this training sample
+  e_ar[j] <- y[T] - sum(coef(lm(y[tr] ~ own[tr])) * c(1, own[T]))
+  f_r <- glmnet(X[tr, ], y[tr], alpha = 0, lambda = grid)
+  f_l <- glmnet(X[tr, ], y[tr], alpha = 1, lambda = grid)
+  e_ridge[j] <- y[T] - predict(f_r, X[T, ], s = lam_ridge)
+  e_lasso[j] <- y[T] - predict(f_l, X[T, ], s = lam_lasso)
+  n_kept[j] <- sum(coef(f_l, s = lam_lasso)[-1] != 0)
+}
+
+unrate_results <- tibble(
+  Model = c("AR(1)", "Ridge", "Lasso"),
+  RMSE = sqrt(c(mean(e_ar^2), mean(e_ridge^2), mean(e_lasso^2))),
+  MAE = c(mean(abs(e_ar)), mean(abs(e_ridge)), mean(abs(e_lasso))))
+unrate_results
+table(unrate_results)
+# There are 348 forecasts in this horse race. The Lasso forecasts the best, it reduces the RMSE by about 10-11% compared to the AR(1).
+forecast::dm.test(e_ar, e_lasso, h = 1, power = 2)
+# The Diebold-Mariano test shows that we reject the null of equal forecast accuracy at the 5% level.
+plot_df <- data.frame(
+  date   = fm_u$date[origins])
+  n_kept = n_kept
+
+ggplot(plot_df, aes(x = date, y = n_kept)) +
+  geom_line() +
+  labs(x = "Time", y = "predictors kept over time") +
+  theme_minimal()
+# The lasso does not keep the same number of predictors over time. This tells us that the lasso's choice of predictors is not stable over time.
