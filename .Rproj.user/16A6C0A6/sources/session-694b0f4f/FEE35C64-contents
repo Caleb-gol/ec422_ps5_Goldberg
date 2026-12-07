@@ -50,4 +50,19 @@ ggplot(validation, aes(lambda, rmse, color = method)) +
 lam_lasso <- grid[which.min(validation$rmse[validation$method == "Lasso"])]
 lam_ridge <- grid[which.min(validation$rmse[validation$method == "Ridge"])]
 c(lasso = lam_lasso, ridge = lam_ridge)
-##Git commit
+##The lasso chose 0.01263848 for its lambda. The ridge chose 0.28683168. When lamda is small the 
+##rmse is normally low. When lamda is larger th
+##e rmse climbs up to around 0.20. The ends of 
+##the plot forecast poorly because the extreme lambdas are negativley impacting the forecast
+##s because they are too extreme."
+
+first <- fm_u$date < as.Date("1989-12-01")
+b <- coef(glmnet(X[first, ], y[first], alpha = 1, lambda = grid), s = lam_lasso)
+
+kept <- tibble(series = rownames(b), beta = b[, 1]) |>
+  filter(series != "(Intercept)", beta != 0) |>
+  arrange(desc(abs(beta)))
+
+kept
+nrow(kept)
+## Commit
