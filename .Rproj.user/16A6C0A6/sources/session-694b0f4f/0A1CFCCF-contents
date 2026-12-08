@@ -293,3 +293,30 @@ score(rec_fc_3)
 score(rec_fc_12)
 # The Logit Unemp predictor works the best at h = 3. The logit term predictor works best at h = 12. Neither beats the benchmark's Brier score at both horizons. The reason behind this is that the unemployment rate at the longer horizon is harder to predict. The forest is slightly worse than the logit for unemployment but beats out the term in horizon = 3. The forest beats out the logit for unemployment but loses to the term in h = 12.
 # The number of recessions in the sample is 113. Machine learning might have trouble finding predictors for the small number of recessions compared to non.
+
+rec_fc_3 |>
+  ggplot(aes(target)) +
+  geom_area(aes(y = y), fill = "grey85") +
+  geom_line(aes(y = logit_unemp), color = "#D55E00") +
+  labs(title = "Probability of Recession in Three Months, Logit with Unemployment Change",
+       x = "Month being forecast", y = "Probability") +
+  theme_minimal()
+# The forecast does not give much warning prior to a recession. The probability spikes as the recessions are happening. Using this model would not help a policymaker trying to forecast recessions if the forecasts are not forecasting early enough to give warning of a recession.
+
+roc_3 <- roc(rec_fc_3$y, rec_fc_3$logit_unemp, quiet = TRUE)
+plot(roc_3, legacy.axes = TRUE)
+
+rec_fc_3 |>
+  mutate(bin = cut(logit_unemp, c(0, 0.1, 0.2, 0.4, 1))) |>
+  group_by(bin) |>
+  summarise(months = n(),
+            avg_forecast = mean(logit_unemp),
+            share_recession = mean(y)) |>
+  print(width = Inf)
+
+# We are overconfident in the first bin, well calibrated in the second, underconfident in the 3rd, and overconfident in the 4th.
+
+rec_fc_3 |>
+  summarise(TPR = mean(logit_unemp[y == 1] > 0.25),
+            FPR = mean(logit_unemp[y == 0] > 0.25))
+# The true positive results tells us that the average for each month that is predicted a recession and there actually being one is 49.1%. It says the same for a false positive being 5.82%. If a missed recession is much more costly the manufacturer should raise the threshhold. The manufacturer wants to be more conservative and cautious. Therefore raising the threshold would do this.  
